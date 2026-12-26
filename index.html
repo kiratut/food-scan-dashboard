@@ -106,7 +106,7 @@
       <h1>Единый дашборд сравнения продуктов по чистой цене за килограмм, составу, сроку, рейтингу и отзывам</h1>
       <div class="subtitle">Автономный отчет - можно отправлять одним HTML-файлом и открывать без сервера. Наводите мышку на любой элемент для подсказки.</div>
     </div>
-    <div class="stats-bar" id="statsBar"></div>
+    
   </div>
 <div class="tab-bar"><div class="tab-group"><button class="tab-btn active" data-tab="fish" onclick="switchTab('fish')">Красная рыба (650)</button><button class="tab-btn" data-tab="caviar" onclick="switchTab('caviar')">Икра (405)</button><button class="tab-btn" data-tab="meat" onclick="switchTab('meat')">Мясо (0)</button></div><div class="tab-group"><button class="action-btn" onclick="openInfoModal()">Инфо</button><button class="pdf-btn" onclick="window.print()">Сохранить в PDF</button></div></div>
 </header>
@@ -125,11 +125,11 @@
       <div class="f-group">
         <span class="f-label" title="Сортировка списка. По умолчанию - сначала самая низкая чистая цена за кг.">Сортировка:</span>
         <select id="sortSel" title="Выберите порядок сортировки карточек">
-          <option value="eff_asc">Чистая цена за кг (сначала дешевле)</option>
-          <option value="worst_asc">Худший сценарий цены (надежный выбор)</option>
-          <option value="delta_desc">Скрытые потери к витрине (% вниз)</option>
-          <option value="cur_asc">Цена за упаковку (минимальный чек)</option>
-          <option value="trust_desc">Доверие по отзывам и безопасности</option>
+          <option value="eff_asc" title="Сначала самая низкая цена за 1 кг чистого съедобного продукта (без костей, заливки и глазури)">Чистая цена за кг (сначала дешевле)</option>
+          <option value="worst_asc" title="Сначала самая низкая цена при худшем сценарии (максимум отходов и дефектов)">Худший сценарий цены (надежный выбор)</option>
+          <option value="delta_asc" title="Сначала товары с минимальной скрытой переплатой к витринной цене за кг (лучшие наверху)">Скрытые потери к витрине (сначала меньше потерь)</option>
+          <option value="cur_asc" title="Сначала минимальная цена за одну упаковку в корзине">Цена за упаковку (минимальный чек)</option>
+          <option value="trust_desc" title="Сначала самые надежные: опасно (-100), жалобы (-20), нет отзывов (0), смешанные (20+N), позитивные (50+N)">Доверие по отзывам и безопасности (сначала надежнее)</option>
         </select>
       </div>
       <label class="toggle-lbl" title="Скрывает товары из стоп-листа: нет в наличии (цена 0), подмена товара, критичные проблемы безопасности (черви, плесень, отравление) и не-рыбные товары (паста/пюре).">
@@ -203,7 +203,7 @@ const fmt = n => (n === null || n === undefined || Number.isNaN(n)) ? '—' : Ma
 const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
 // Stats pills
-document.getElementById('statsBar').innerHTML = [
+const _sb = document.getElementById('statsBar'); if (_sb) _sb.innerHTML = [
   ['Всего: ' + ITEMS.length, 'Общее число проанализированных карточек'],
   ['Стоп-лист: ' + STATS.stop_list, 'Нет в наличии (цена 0), опасные отзывы (черви/плесень/отравление), подмена товара или не-рыбный шум'],
   ['Двойной вычет исправлен: ' + STATS.double_count_fixed, 'Карточки, где ранее отходы вычитались дважды; формула автоматически скорректирована'],
@@ -339,8 +339,8 @@ function render() {
       const av = a.worst ?? 9e9, bv = b.worst ?? 9e9;
       return av - bv;
     }
-    if (sortMode === 'delta_desc') {
-      return (b.dp ?? -9e9) - (a.dp ?? -9e9);
+    if (sortMode === 'delta_asc' || sortMode === 'delta_desc') {
+      return (a.dp ?? 9e9) - (b.dp ?? 9e9);
     }
     if (sortMode === 'cur_asc') {
       return (a.cur || 9e9) - (b.cur || 9e9);
@@ -381,7 +381,7 @@ function render() {
         </div>
         <div class="price-col" title="Оценка на сайте (звезды) и индекс доверия: safe=red (-100), warn (-20), нет отзывов (0), mix (20+N), pos (50+N).">
           <div style="font-weight:700">${x.rval ? x.rval + ' ★' : '—'}</div>
-          <div class="p-sub">${x.rn > 0 ? x.rn + ' отз.' : (x.rcnt_src ? x.rcnt_src + ' оц.' : 'без отз.')} · <b>${trustScore(x)}</b></div>
+          <div class="p-sub">${x.rn > 0 ? x.rn + ' отз.' : (x.rcnt_src ? x.rcnt_src + ' оц.' : 'без отз.')}</div><div class="p-sub" title="Индекс доверия для сортировки: опасно (-100), жалобы (-20), без отзывов (0), смешанные (20+N), позитивные (50+N)">Доверие: <b>${trustScore(x)}</b></div>
         </div>
         <div class="details" id="d${idx}" onclick="event.stopPropagation()">
           <div class="d-box">
@@ -563,6 +563,7 @@ render();
       listEl.innerHTML = '<div style="padding:28px;text-align:center;color:#64748b;background:#fff;border:1px solid #e2e8f0;border-radius:10px">Данные по мясу еще не собраны. Подготовлены запросы: говядина, свинина, баранина, курица, индейка, утка, кролик.</div>';
     }
   }
+  rebuildCategoryChips('fish');
   </script>
   
 </body>
