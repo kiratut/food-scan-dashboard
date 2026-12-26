@@ -381,7 +381,7 @@ function render() {
         </div>
         <div class="price-col" title="Оценка на сайте (звезды) и индекс доверия: safe=red (-100), warn (-20), нет отзывов (0), mix (20+N), pos (50+N).">
           <div style="font-weight:700">${x.rval ? x.rval + ' ★' : '—'}</div>
-          <div class="p-sub">${x.rn > 0 ? x.rn + ' отз.' : (x.rcnt_src ? x.rcnt_src + ' оц.' : 'без отз.')}</div><div style="margin-top:3px"><span class="b ${trustScore(x) >= 50 ? 'b-green' : (trustScore(x) > 0 ? 'b-amber' : (trustScore(x) < 0 ? 'b-red' : 'b-gray'))}" title="${esc(trustScore(x) >= 50 ? 'Высокое доверие: отзывы положительные, опасных жалоб нет. Чем больше текстовых отзывов, тем выше балл.' : (trustScore(x) > 0 ? 'Среднее доверие: в отзывах есть и плюсы, и минусы.' : (trustScore(x) === 0 ? 'Нет текстовых отзывов: проверить товар по мнению покупателей пока нельзя, поэтому балл ноль.' : (trustScore(x) <= -100 ? 'Низкое доверие: в отзывах найдены опасные проблемы (порча, паразиты, отравление).' : 'Сниженное доверие: в отзывах есть жалобы на качество, запах или упаковку.'))))}">Доверие: ${trustScore(x)}</span></div>
+          <div class="p-sub">${x.rn > 0 ? x.rn + ' отз.' : (x.rcnt_src ? x.rcnt_src + ' оц.' : 'без отз.')}</div><div style="margin-top:3px"><span class="b ${trustScore(x) >= 50 ? 'b-green' : (trustScore(x) > 0 ? 'b-amber' : (trustScore(x) <= -100 ? 'b-red' : (trustScore(x) < 0 ? 'b-amber' : 'b-gray')))}" title="${esc(trustScore(x) >= 50 ? 'Отзывы положительные, опасных жалоб нет.' : (trustScore(x) > 0 ? 'В отзывах есть и плюсы, и минусы.' : (trustScore(x) === 0 ? 'Текстовых отзывов пока нет, проверить товар по мнению покупателей нельзя.' : (trustScore(x) <= -100 ? 'В отзывах найдены опасные проблемы: порча, паразиты или отравление.' : 'В отзывах есть жалобы на качество, запах или упаковку.'))))}">${trustScore(x) >= 50 ? 'Надежно' : (trustScore(x) > 0 ? 'Спорные отзывы' : (trustScore(x) <= -100 ? 'Опасно' : (trustScore(x) < 0 ? 'Есть жалобы' : 'Нет отзывов')))}</span></div>
         </div>
         <div class="details" id="d${idx}" onclick="event.stopPropagation()">
           <div class="d-box">
@@ -404,7 +404,7 @@ function render() {
             <h4>Отзывы и аудит</h4>
             <div>Отзывов: <b>${x.rn}</b> · тон: <b>${esc(x.rs)}</b> · разброс: <b>${esc(x.rv)}</b></div>
             ${defTxt ? `<ul>${defTxt}</ul>` : '<div>Зафиксированных дефектов нет</div>'}
-            <div style="margin-top:6px;color:#64748b">Бренд: ${esc(x.brand || '—')} · Производитель: ${esc(x.mfg || '—')} (${esc(x.country || '—')})</div><div style="margin-top:4px;color:#64748b">SKU: ${esc(x.sku)} · модель: ${esc(x.am)} (${esc(x.at)})</div>
+            <div style="margin-top:6px;color:#64748b">Бренд: ${esc(x.brand || '—')} · Производитель: ${esc(x.mfg || '—')} (${esc(x.country || '—')})</div>
           </div>
         </div>
       </div>`;
