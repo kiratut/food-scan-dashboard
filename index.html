@@ -368,12 +368,12 @@ function render() {
         </div>
         <div class="price-col" title="Чистая цена за 1 кг целевого продукта (без костей, заливки, глазури и дефектов)">
           <div class="p-main ${x.yc === 'l' ? 'low-conf' : ''}">${x.eff ? fmt(x.eff) + ' ₽' : '—'}</div>
-          ${showWorst ? `<div class="p-warn" title="Худший сценарий при максимуме отходов/дефектов">до ${fmt(x.worst)} ₽</div>` : ''}
+          ${showWorst ? `<div class="p-warn" title="Возможная реальная цена за килограмм, если отходов, костей, воды или дефектов окажется по верхней границе.">до ${fmt(x.worst)} ₽</div>` : ''}
           <div class="p-sub">выход: ${x.ymid ? x.ymid + '%' : '—'}</div>
         </div>
         <div class="price-col" title="Исходная цена за 1 кг на витрине магазина">
           <div>${x.ppk ? fmt(x.ppk) + ' ₽' : '—'}</div>
-          ${showDelta ? `<div class="p-warn" title="Скрытая разница между чистой ценой и витринной">${x.dp > 0 ? '+' : ''}${x.dp}%</div>` : '<div class="p-sub">витрина</div>'}
+          ${showDelta ? `<div class="p-warn" title="Вы платите за килограмм съедобного продукта на ${x.dp}% больше, чем написано на ценнике, потому что часть веса уходит в кости, кожу, заливку или воду.">${x.dp > 0 ? '+' : ''}${x.dp}%</div>` : '<div class="p-sub" title="Совпадает с чистой ценой: выход продукта 100%, потерь на кости, заливку или воду нет.">без потерь</div>'}
         </div>
         <div class="price-col" title="${x.wv ? 'Весовой товар: цена указана примерно за целую тушку/кусок' : 'Цена за 1 упаковку в корзине'}${x.dbadge ? '. Включена скидка магазина: ' + x.dbadge : '. Внешние промокоды/Сбер не учтены — их нет в карточке.'}">
           <div>${x.cur > 0 ? fmt(x.cur) + ' ₽' : 'Нет'}</div>
@@ -381,7 +381,7 @@ function render() {
         </div>
         <div class="price-col" title="Оценка на сайте (звезды) и индекс доверия: safe=red (-100), warn (-20), нет отзывов (0), mix (20+N), pos (50+N).">
           <div style="font-weight:700">${x.rval ? x.rval + ' ★' : '—'}</div>
-          <div class="p-sub">${x.rn > 0 ? x.rn + ' отз.' : (x.rcnt_src ? x.rcnt_src + ' оц.' : 'без отз.')}</div><div class="p-sub" title="Индекс доверия для сортировки: опасно (-100), жалобы (-20), без отзывов (0), смешанные (20+N), позитивные (50+N)">Доверие: <b>${trustScore(x)}</b></div>
+          <div class="p-sub">${x.rn > 0 ? x.rn + ' отз.' : (x.rcnt_src ? x.rcnt_src + ' оц.' : 'без отз.')}</div><div style="margin-top:3px"><span class="b ${trustScore(x) >= 50 ? 'b-green' : (trustScore(x) > 0 ? 'b-amber' : (trustScore(x) < 0 ? 'b-red' : 'b-gray'))}" title="${esc(trustScore(x) >= 50 ? 'Высокое доверие: отзывы положительные, опасных жалоб нет. Чем больше текстовых отзывов, тем выше балл.' : (trustScore(x) > 0 ? 'Среднее доверие: в отзывах есть и плюсы, и минусы.' : (trustScore(x) === 0 ? 'Нет текстовых отзывов: проверить товар по мнению покупателей пока нельзя, поэтому балл ноль.' : (trustScore(x) <= -100 ? 'Низкое доверие: в отзывах найдены опасные проблемы (порча, паразиты, отравление).' : 'Сниженное доверие: в отзывах есть жалобы на качество, запах или упаковку.'))))}">Доверие: ${trustScore(x)}</span></div>
         </div>
         <div class="details" id="d${idx}" onclick="event.stopPropagation()">
           <div class="d-box">
