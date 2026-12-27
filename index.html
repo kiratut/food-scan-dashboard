@@ -556,7 +556,7 @@ render();
     const _rc = document.getElementById('rowsContainer');
     if (_rc) _rc.innerHTML = '';
     try { if (typeof render === 'function') render(); }
-    catch (err) { if (_rc) _rc.innerHTML = '<div style="padding:20px;color:#b91c1c">Ошибка отрисовки вкладки ' + key + ': ' + err + '</div>'; console.error(err); }
+    catch (err) { if (_rc) _rc.innerHTML = '<div style="padding:20px;color:#b91c1c">Ошибка отрисовки вкладки ' + (typeof ACTIVE_TAB !== 'undefined' ? ACTIVE_TAB : '') + ': ' + err + '</div>'; console.error(err); }
   }
   function toggleStarFilter() {
     window.ONLY_STARS = !window.ONLY_STARS;
@@ -565,7 +565,7 @@ render();
     const _rc = document.getElementById('rowsContainer');
     if (_rc) _rc.innerHTML = '';
     try { if (typeof render === 'function') render(); }
-    catch (err) { if (_rc) _rc.innerHTML = '<div style="padding:20px;color:#b91c1c">Ошибка отрисовки вкладки ' + key + ': ' + err + '</div>'; console.error(err); }
+    catch (err) { if (_rc) _rc.innerHTML = '<div style="padding:20px;color:#b91c1c">Ошибка отрисовки вкладки ' + (typeof ACTIVE_TAB !== 'undefined' ? ACTIVE_TAB : '') + ': ' + err + '</div>'; console.error(err); }
   }
   function rebuildCategoryChips(key) {
     const [lbl1, lbl2] = TAB_LABELS[key] || ['Форма:', 'Вид:'];
@@ -633,7 +633,7 @@ render();
     const _rc = document.getElementById('rowsContainer');
     if (_rc) _rc.innerHTML = '';
     try { if (typeof render === 'function') render(); }
-    catch (err) { if (_rc) _rc.innerHTML = '<div style="padding:20px;color:#b91c1c">Ошибка отрисовки вкладки ' + key + ': ' + err + '</div>'; console.error(err); }
+    catch (err) { if (_rc) _rc.innerHTML = '<div style="padding:20px;color:#b91c1c">Ошибка отрисовки вкладки ' + (typeof ACTIVE_TAB !== 'undefined' ? ACTIVE_TAB : '') + ': ' + err + '</div>'; console.error(err); }
     const listEl = document.getElementById('list') || document.getElementById('rows');
     if (newItems.length === 0 && listEl) {
       listEl.innerHTML = '<div style="padding:28px;text-align:center;color:#64748b;background:#fff;border:1px solid #e2e8f0;border-radius:10px">Данные по мясу еще не собраны. Подготовлены запросы: говядина, свинина, баранина, курица, индейка, утка, кролик.</div>';
