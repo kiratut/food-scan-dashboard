@@ -112,7 +112,7 @@
     </div>
     
   </div>
-<div class="tab-bar"><div class="tab-group"><button class="tab-btn active" data-tab="fish" onclick="switchTab('fish')">Красная рыба (645)</button><button class="tab-btn" data-tab="caviar" onclick="switchTab('caviar')">Икра (405)</button><button class="tab-btn" data-tab="coffee" onclick="switchTab('coffee')">Кофе Lavazza (52)</button><button class="tab-btn" data-tab="meat" onclick="switchTab('meat')">Мясо (1667)</button><button class="tab-btn" data-tab="oil" onclick="switchTab('oil')">Масло (973)</button></div><div class="tab-group"><button class="action-btn" onclick="openInfoModal()">Инфо</button><button class="pdf-btn" onclick="window.print()">Сохранить в PDF</button></div></div>
+<div class="tab-bar"><div class="tab-group"><button class="tab-btn active" data-tab="fish" onclick="switchTab('fish')">Красная рыба (645)</button><button class="tab-btn" data-tab="caviar" onclick="switchTab('caviar')">Икра (405)</button><button class="tab-btn" data-tab="coffee" onclick="switchTab('coffee')">Кофе Lavazza (52)</button><button class="tab-btn" data-tab="meat" onclick="switchTab('meat')">Мясо (1667)</button><button class="tab-btn" data-tab="oil" onclick="switchTab('oil')">Масло (973)</button></div><div class="tab-group"><button class="action-btn" onclick="openInfoModal()">Инфо</button><button class="action-btn" onclick="exportStars()" title="Скачать JSON со всеми отмеченными звёздочками товарами по всем категориям">Экспорт ★</button><button class="pdf-btn" onclick="window.print()">Сохранить в PDF</button></div></div>
 </header>
 
 <div class="container">
@@ -604,6 +604,40 @@ window.toggleDet = id => {
       const tsItem = (ALL_TABS[key].items || []).find(x => x.nm_ts);
       nmBadge.textContent = tsItem ? '(' + String(tsItem.nm_ts).slice(0, 10) + ')' : '';
     }
+  }
+  function exportStars() {
+    const out = { exported_at: new Date().toISOString(), tabs: {}, total: 0 };
+    Object.keys(ALL_TABS).forEach(tabKey => {
+      let raw = [];
+      try { raw = JSON.parse(localStorage.getItem('food_scan_stars_' + tabKey) || '[]'); } catch (e) { raw = []; }
+      const set = new Set(raw.map(String));
+      if (!set.size) return;
+      const items = (ALL_TABS[tabKey].items || []).filter(x => {
+        const id = starId(x);
+        return set.has(id) || set.has(String(x.sku || ''));
+      }).map(x => ({
+        tab: tabKey,
+        store: x.store || '',
+        sku: String(x.sku || ''),
+        title: x.title || '',
+        url: x.url || '',
+        cur: x.cur || null,
+        ppk: x.ppk || null
+      }));
+      if (items.length) {
+        out.tabs[tabKey] = items;
+        out.total += items.length;
+      }
+    });
+    const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'food_scan_stars.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    if (!out.total) alert('Пока нет ни одного отмеченного звёздочкой товара.');
   }
   function openInfoModal() {
     const body = document.getElementById('infoModalBody');
