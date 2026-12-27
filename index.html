@@ -540,20 +540,32 @@ render();
     catch (e) { return new Set(); }
   }
   function starId(x) { return String((x && x.store) || '') + '::' + String((x && x.sku) || ''); }
-  function isStarred(id) { return getStars().has(String(id)); }
+  function isStarred(id) {
+    const s = getStars();
+    const k = String(id);
+    if (s.has(k)) return true;
+    const parts = k.split('::');
+    return parts.length > 1 && s.has(parts[1]);
+  }
   function toggleStar(ev, sku) {
     ev.stopPropagation();
     const s = getStars();
     const k = String(sku);
     if (s.has(k)) s.delete(k); else s.add(k);
     try { localStorage.setItem(starKey(), JSON.stringify([...s])); } catch (e) {}
-    if (typeof render === 'function') render();
+    const _rc = document.getElementById('rowsContainer');
+    if (_rc) _rc.innerHTML = '';
+    try { if (typeof render === 'function') render(); }
+    catch (err) { if (_rc) _rc.innerHTML = '<div style="padding:20px;color:#b91c1c">Ошибка отрисовки вкладки ' + key + ': ' + err + '</div>'; console.error(err); }
   }
   function toggleStarFilter() {
     window.ONLY_STARS = !window.ONLY_STARS;
     const b = document.getElementById('btnOnlyStars');
     if (b) b.classList.toggle('on', window.ONLY_STARS);
-    if (typeof render === 'function') render();
+    const _rc = document.getElementById('rowsContainer');
+    if (_rc) _rc.innerHTML = '';
+    try { if (typeof render === 'function') render(); }
+    catch (err) { if (_rc) _rc.innerHTML = '<div style="padding:20px;color:#b91c1c">Ошибка отрисовки вкладки ' + key + ': ' + err + '</div>'; console.error(err); }
   }
   function rebuildCategoryChips(key) {
     const [lbl1, lbl2] = TAB_LABELS[key] || ['Форма:', 'Вид:'];
@@ -618,7 +630,10 @@ render();
       state.comp = 'all';
     }
     rebuildCategoryChips(key);
-    if (typeof render === 'function') render();
+    const _rc = document.getElementById('rowsContainer');
+    if (_rc) _rc.innerHTML = '';
+    try { if (typeof render === 'function') render(); }
+    catch (err) { if (_rc) _rc.innerHTML = '<div style="padding:20px;color:#b91c1c">Ошибка отрисовки вкладки ' + key + ': ' + err + '</div>'; console.error(err); }
     const listEl = document.getElementById('list') || document.getElementById('rows');
     if (newItems.length === 0 && listEl) {
       listEl.innerHTML = '<div style="padding:28px;text-align:center;color:#64748b;background:#fff;border:1px solid #e2e8f0;border-radius:10px">Данные по мясу еще не собраны. Подготовлены запросы: говядина, свинина, баранина, курица, индейка, утка, кролик.</div>';
