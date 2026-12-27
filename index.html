@@ -85,6 +85,10 @@
   .tab-btn.active { background:#b91c1c; color:#fff; border-color:#b91c1c; }
   .action-btn { border:1px solid #93c5fd; background:#dbeafe; color:#1d4ed8; border-radius:8px; padding:6px 12px; font-size:12px; font-weight:600; cursor:pointer; }
   .pdf-btn { border:1px solid #86efac; background:#dcfce7; color:#15803d; border-radius:8px; padding:6px 12px; font-size:12px; font-weight:600; cursor:pointer; }
+  .star-filter-btn { border:1px solid #cbd5e1; background:#fff; color:#94a3b8; border-radius:6px; padding:2px 8px; font-size:16px; line-height:1.2; cursor:pointer; }
+  .star-filter-btn.on { background:#fef3c7; border-color:#f59e0b; color:#d97706; }
+  .row-star-btn { border:none; background:transparent; color:#cbd5e1; font-size:16px; line-height:1; padding:0 5px 0 0; cursor:pointer; vertical-align:middle; }
+  .row-star-btn.on { color:#f59e0b; }
   .modal-bg { display:none; position:fixed; inset:0; background:rgba(15,23,42,0.45); z-index:999; align-items:center; justify-content:center; padding:16px; }
   .modal-bg.open { display:flex; }
   .modal-box { background:#fff; border-radius:12px; max-width:640px; width:100%; max-height:85vh; overflow:auto; padding:18px 20px; box-shadow:0 20px 40px rgba(0,0,0,0.2); }
@@ -144,6 +148,7 @@
       <label class="toggle-lbl" title="Найденные рядом с ПГТ Марусино">
         <input type="checkbox" id="chkMarusino"> Марусино <span id="nmTsBadge" style="color:#64748b;font-size:11px"></span>
       </label>
+      <button type="button" id="btnOnlyStars" class="star-filter-btn" title="Показать только отобранные" onclick="toggleStarFilter()">★</button>
     </div>
 
     <div class="filter-row">
@@ -311,6 +316,7 @@ function render() {
   const onlyRev = document.getElementById('chkOnlyRev').checked;
   const noDefrost = document.getElementById('chkNoDefrost').checked;
   const marusinoOnly = document.getElementById('chkMarusino') ? document.getElementById('chkMarusino').checked : false;
+  const onlyStars = window.ONLY_STARS === true;
   const storeVal = storeSel.value;
   const pMin = parseFloat(document.getElementById('pMin').value);
   const pMax = parseFloat(document.getElementById('pMax').value);
@@ -321,6 +327,7 @@ function render() {
     if (onlyRev && x.rn === 0) return false;
     if (noDefrost && x.frz) return false;
     if (marusinoOnly && x.nm === false) return false;
+    if (onlyStars && !isStarred(x.sku)) return false;
     if (storeVal && x.store !== storeVal) return false;
     if (state.forms.size && !state.forms.has(x.fm)) return false;
     if (state.species.size && !state.species.has(x.sp)) return false;
@@ -367,7 +374,7 @@ function render() {
     return `
       <div class="row ${x.stop ? 'stopped' : ''}" onclick="toggleDet('d${idx}')">
         <div>
-          <div class="title-line"><span class="store-tag" title="Торговая сеть">${esc(x.store)}</span>${linkTitle}</div>
+          <div class="title-line"><button type="button" class="row-star-btn ${isStarred(x.sku)?'on':''}" title="Отобрать" onclick="toggleStar(event,'${esc(x.sku)}')">${isStarred(x.sku)?'★':'☆'}</button><span class="store-tag" title="Торговая сеть">${esc(x.store)}</span>${linkTitle}</div>
           <div class="meta-line">${esc(meta)}</div>
           <div class="badges">${badgesHtml(x)}</div>
         </div>
@@ -526,6 +533,27 @@ render();
     }
   };
   const TAB_SHOW_DEFROST = { fish: true, caviar: false, coffee: false, meat: true, oil: false };
+  window.ONLY_STARS = false;
+  function starKey() { return 'food_scan_stars_' + ACTIVE_TAB; }
+  function getStars() {
+    try { return new Set(JSON.parse(localStorage.getItem(starKey()) || '[]').map(String)); }
+    catch (e) { return new Set(); }
+  }
+  function isStarred(sku) { return getStars().has(String(sku)); }
+  function toggleStar(ev, sku) {
+    ev.stopPropagation();
+    const s = getStars();
+    const k = String(sku);
+    if (s.has(k)) s.delete(k); else s.add(k);
+    try { localStorage.setItem(starKey(), JSON.stringify([...s])); } catch (e) {}
+    if (typeof render === 'function') render();
+  }
+  function toggleStarFilter() {
+    window.ONLY_STARS = !window.ONLY_STARS;
+    const b = document.getElementById('btnOnlyStars');
+    if (b) b.classList.toggle('on', window.ONLY_STARS);
+    if (typeof render === 'function') render();
+  }
   function rebuildCategoryChips(key) {
     const [lbl1, lbl2] = TAB_LABELS[key] || ['Форма:', 'Вид:'];
     const [tip1, tip2] = TAB_LABEL_TIPS[key] || ['', ''];
