@@ -327,7 +327,7 @@ function render() {
     if (onlyRev && x.rn === 0) return false;
     if (noDefrost && x.frz) return false;
     if (marusinoOnly && x.nm === false) return false;
-    if (onlyStars && !isStarred(x.sku)) return false;
+    if (onlyStars && !isStarred(starId(x))) return false;
     if (storeVal && x.store !== storeVal) return false;
     if (state.forms.size && !state.forms.has(x.fm)) return false;
     if (state.species.size && !state.species.has(x.sp)) return false;
@@ -374,7 +374,7 @@ function render() {
     return `
       <div class="row ${x.stop ? 'stopped' : ''}" onclick="toggleDet('d${idx}')">
         <div>
-          <div class="title-line"><button type="button" class="row-star-btn ${isStarred(x.sku)?'on':''}" title="Отобрать" onclick="toggleStar(event,'${esc(x.sku)}')">${isStarred(x.sku)?'★':'☆'}</button><span class="store-tag" title="Торговая сеть">${esc(x.store)}</span>${linkTitle}</div>
+          <div class="title-line"><button type="button" class="row-star-btn ${isStarred(starId(x))?'on':''}" title="Отобрать" onclick="toggleStar(event,'${esc(starId(x))}')">${isStarred(starId(x))?'★':'☆'}</button><span class="store-tag" title="Торговая сеть">${esc(x.store)}</span>${linkTitle}</div>
           <div class="meta-line">${esc(meta)}</div>
           <div class="badges">${badgesHtml(x)}</div>
         </div>
@@ -539,7 +539,8 @@ render();
     try { return new Set(JSON.parse(localStorage.getItem(starKey()) || '[]').map(String)); }
     catch (e) { return new Set(); }
   }
-  function isStarred(sku) { return getStars().has(String(sku)); }
+  function starId(x) { return String((x && x.store) || '') + '::' + String((x && x.sku) || ''); }
+  function isStarred(id) { return getStars().has(String(id)); }
   function toggleStar(ev, sku) {
     ev.stopPropagation();
     const s = getStars();
